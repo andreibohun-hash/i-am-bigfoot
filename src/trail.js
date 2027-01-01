@@ -14,7 +14,7 @@ export function createTrail({ g, T, tap }) {
   const e = Object.assign(document.createElement('button'), { className: 'trail-tag', type: 'button', innerHTML: '<i><svg viewBox="0 0 40 40"><path d="M9 6 31 20 9 34l5-14Z"/></svg></i><b></b>' }); g.hud.root.append(e); e.setAttribute('aria-label', 'Follow the fireflies'); const label = e.querySelector('b'); let ex = 0, ey = 0, shown = false;
   e.addEventListener('pointerdown', (ev) => { ev.preventDefault(); ev.stopPropagation(); tap(); });
   S.call = (sec = CFG.show) => { S.until = Math.max(S.until, g.now + sec); planAt = 0; };
-  g.on('card', () => g.after(0.1, () => S.call()));
+  g.on('card', () => g.after(0.1, () => S.call())); g.on('late', () => S.call(20));
   /** Точка дороги на доле k: сглажено, в воздухе, с волной. */
   const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(), new THREE.Vector3(0, 0, 1)], false, 'centripetal'), v = new THREE.Vector3();
   const plan = (goal) => { const foot = T.foot() ?? goal, p = T.road.to(foot), f = [-Math.sin(P.yaw), -Math.cos(P.yaw)], y0 = P.pos[1] + P.eye, l = [new THREE.Vector3(P.pos[0] + f[0] * 1.3, y0 - 0.5, P.pos[2] + f[1] * 1.3), new THREE.Vector3(P.pos[0] + f[0] * 2.2, y0 - 0.6, P.pos[2] + f[1] * 2.2)]; const pts = [...p]; while (pts.length > 1 && flat(pts[0], P.pos) < 0.9) pts.shift(); pts.forEach((c, i) => { const end = i === pts.length - 1; if (end && flat(c, goal) < 0.2 || i === 0 && end) return; l.push(new THREE.Vector3(c[0], (c[1] || 0) + 1 + 0.25 * Math.sin(i * 2.1), c[2])); }); l.push(new THREE.Vector3(...goal)); if (flat(goal, P.pos) < 1.1) l.splice(1, l.length - 2); curve.points = l; curve.updateArcLengths(); S.len = curve.getLength(); S.hint = pts[0]; };

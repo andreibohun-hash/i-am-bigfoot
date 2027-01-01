@@ -10,7 +10,7 @@ export function createCore({ book, emit = () => {}, save = {}, nofail = () => fa
   const top = () => (C.won ? 100 : 99);
   function add(d, why) { const was = C.score; C.score = Math.max(0, Math.min(top(), C.score + d)); if (C.score !== was || why === 'nap') emit('score', { value: C.score, d: C.score - was, why }); if (!C.bigOpen && open()) { C.bigOpen = true; emit('big.open', {}); if (!C.won) C.pick(FINAL.id); } }
   const open = () => C.done.has(book.need) && (C.unlocked || C.score >= K.final || ORDER.every((id) => C.done.has(id)));
-  C.bigOpen = !!save.bigOpen || C.won; C.add = add;
+  C.goal = K.final; C.bigOpen = !!save.bigOpen || C.won; C.add = add;
   C.pick = (id, auto = false) => { if (!id || C.card === id || C.done.has(id)) return false; C.card = id; emit('card', { id, auto }); return true; };
   /** Следующее дело: первые три — по порядку, дальше ближнее из трёх. */
   C.next = (dist = () => 0) => { if (C.won) { C.card = null; emit('card', { id: null }); return null; } const l = C.bigOpen ? [FINAL.id] : ORDER.filter((id) => !C.done.has(id)).slice(0, 3), id = l.length < 3 || C.done.size < 3 ? l[0] : l.slice().sort((a, b) => dist(a) - dist(b))[0]; C.card = null; if (id) C.pick(id, true); return id ?? null; };

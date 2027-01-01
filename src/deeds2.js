@@ -28,19 +28,20 @@ export const VOICES = { ricky: ['Ricky', 'Рики'], me: ['You', 'Ты'] };
 export const DEEDS = [
   { id: 'drone', title: ['Swat the drone', 'Сбей дрон'], sub: ['It’s filming YOU', 'Он снимает ТЕБЯ'], owner: 'chad', say: ['Lost the drone, chat. Birds.', 'Дрон потерян, чат. Птицы.'] },
   { id: 'dummy', title: ['Take the dummy’s place', 'Встань вместо чучела'], sub: ['Nobody will notice', 'Никто не заметит'], owner: 'chad', say: ['So realistic. Smells real, too.', 'Как живой. И пахнет как живой.'] },
-  { id: 'wave', title: ['Wave to his viewers', 'Помаши его зрителям'], sub: ['Get into HIS picture. Watch the stream', 'Влезь в ЕГО кадр. Смотри на эфир'], owner: 'chad', say: ['Hi? Hi to you too, chat!', 'Привет? И тебе привет, чат!'] },
+  { id: 'wave', title: ['Wave to his viewers', 'Помаши его зрителям'], sub: ['Stand in the light of his phone', 'Встань в свет его телефона'], owner: 'chad', say: ['Hi? Hi to you too, chat!', 'Привет? И тебе привет, чат!'] },
   { id: 'board', title: ['Pull the red string', 'Дёрни красную нитку'], sub: ['Evidence board, in the trailer', 'Доска улик в трейлере'], owner: 'chad', say: ['It was ALL connected! Now NOTHING is!', 'Всё было СВЯЗАНО! Теперь — НИЧЕГО!'] },
   { id: 'bowl', title: ['Leave a drool sample', 'Оставь образец слюны'], sub: ['He hid a bowl. Follow the STINK', 'Он спрятал миску. Иди на ВОНЬ'], owner: 'chad', say: ['That’s a GALLON of evidence!', 'Да тут ВЕДРО улик!'] },
   { id: 'ears', title: ['Give Chad bunny ears', 'Поставь Чеду рожки'], sub: ['Watch yourself in the stream', 'Смотри на себя в эфире'], owner: 'chad', say: ['Why are you laughing? I’m SERIOUS.', 'Чего вы ржёте? Я СЕРЬЁЗНО.'] },
-  { id: 'selfie', title: ['Pose for 3 hidden cameras', 'Позируй 3 скрытым камерам'], sub: ['Look up for RED lights', 'Ищи КРАСНЫЕ огоньки наверху'], owner: 'chad', say: ['Camera six… is that a NOSTRIL?', 'Камера шесть… это что, НОЗДРЯ?'] },
+  { id: 'selfie', title: ['Pose for 3 hidden cameras', 'Позируй 3 скрытым камерам'], sub: ['Find RED lights. Strike a pose', 'Найди КРАСНЫЕ огоньки и позируй'], owner: 'chad', say: ['Camera six… is that a NOSTRIL?', 'Камера шесть… это что, НОЗДРЯ?'] },
   { id: 'chair', title: ['Spin in his gaming chair', 'Покрутись в его кресле'], sub: ['Mind your shoulders. Or don’t', 'Береги плечи. Или нет'], owner: 'chad', loud: true, say: ['We had a TORNADO. INDOORS.', 'У нас был ТОРНАДО. В КОМНАТЕ.'] },
   { id: 'type', title: ['Type in his chat', 'Напиши в его чат'], sub: ['Big paws, small keys', 'Лапы большие, клавиши маленькие'], owner: 'chad', say: ['Chat, I did NOT write that.', 'Чат, это НЕ Я написал.'] },
   { id: 'shower', title: ['Use his shower', 'Прими его душ'], sub: ['You smell like a bear', 'Ты пахнешь медведем'], owner: 'chad', say: ['Who used ALL my shampoo?!', 'Кто вылил ВЕСЬ мой шампунь?!'] },
   { id: 'gen', title: ['Rev up the generator', 'Разгони генератор'], sub: ['Follow the cable. It hums', 'Иди по кабелю. Он гудит'], owner: 'chad', loud: true, say: ['It eats ELECTRICITY!', 'Он жрёт ЭЛЕКТРИЧЕСТВО!'] },
   { id: 'shadow', title: ['Make a GIANT shadow', 'Покажи ОГРОМНУЮ тень'], sub: ['Stand in the spotlight', 'Встань в луч прожектора'], owner: 'chad', say: ['Chat. It’s TEN METERS tall.', 'Чат. В нём ДЕСЯТЬ МЕТРОВ.'] },
 ];
-export const FINAL = { id: 'live', title: ['Crash his BIG live stream', 'Испорти БОЛЬШОЙ эфир'], sub: ['Stand right behind Chad', 'Встань прямо за Чедом'], owner: 'chad' };
-export const ORDER = DEEDS.map((d) => d.id);
+export const FINAL = { id: 'live', title: ['Crash his BIG live stream', 'Испорти БОЛЬШОЙ эфир'], sub: ['Stand right behind Chad', 'Встань прямо за Чедом'], owner: 'chad', goal: ['BIG STREAM', 'БОЛЬШОЙ ЭФИР'] };
+/** Порядок карточек: шумное и смешное — пораньше, поиски — через одно. */
+export const ORDER = ['drone', 'dummy', 'wave', 'shower', 'board', 'gen', 'bowl', 'ears', 'selfie', 'chair', 'type', 'shadow'];
 
 /** Ложные ходы дел «ищи сам»: смешно и тоже платит (по разу). */
 export const DECOY = {
@@ -102,5 +103,5 @@ export const CHAT = {
 /** Глава одним объектом для общих правил (core, play, scene, ui). */
 export const BOOK = {
   n: 2, key: 'coreB', place: 'trailer', start: 'start', startYaw: -41, SPOTS, AREA: { x: [-17, 17], z: [-12, 12] }, HIDES, PEOPLE, VOICES, DEEDS, FINAL, ORDER, BLAME, LINES, HEAD, need: 'dummy', intro: 2, lead: 3, nap: 'den', napYaw: -60, DECOY, lamp: 'chad_1', crowd: ['chad'],
-  score: { wreckMax: 14, evadeMax: 3, first: 3, blurMax: 1 }, hunt: { every: 70, hide: 5, hideFirst: 12, react: 2.9, scan: 3.3 },
+  score: { wreckMax: 14, evadeMax: 3, first: 3, blurMax: 1, final: 75 }, hunt: { every: 70, hide: 5, hideFirst: 12, react: 2.9, scan: 3.3 },
 };
