@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:,">
+<title>I Am Bigfoot</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#141c12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preload" as="image" href="src/art/loading.webp">
+<style>
+html, body { margin: 0; height: 100%; background: #141c12; }
+/* Экран загрузки: живёт в самой странице, чтобы появиться раньше движка. Уходит, когда игра показала первый кадр. */
+@font-face { font-family: LoadFont; src: url(vendor/nunito-latin.woff2) format('woff2'); font-weight: 200 1000; font-display: swap; unicode-range: U+0000-02FF, U+2000-206F; }
+@font-face { font-family: LoadFont; src: url(vendor/nunito-cyr.woff2) format('woff2'); font-weight: 200 1000; font-display: swap; unicode-range: U+0400-052F; }
+#load { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100dvh; z-index: 99999; overflow: hidden; background: #1c2617; color: #fff3d6; font-family: LoadFont, system-ui, sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; transition: opacity .55s ease; }
+#load.off { opacity: 0; pointer-events: none; }
+#load .art { position: absolute; inset: -2%; background: #1c2617 url(src/art/loading.webp) 60% 50% / cover no-repeat; animation: load-in .5s ease both, load-drift 16s ease-in-out infinite alternate; }
+#load .dim { position: absolute; inset: 0; background: linear-gradient(90deg, #10180de6 0%, #10180da8 34%, #10180d00 62%); }
+#load .box { position: absolute; left: max(5.5%, env(safe-area-inset-left)); top: 50%; width: 42%; max-width: 460px; transform: translateY(-50%); }
+#load h1 { margin: 0; font-weight: 1000; font-size: clamp(34px, 7.2vw, 78px); line-height: .92; letter-spacing: -.01em; text-shadow: 0 3px 0 #1a120a, 0 8px 24px #000a; transform: rotate(-2deg); transform-origin: 0 50%; }
+#load h1 small { display: block; font-size: .52em; color: #ffb32e; }
+#load .bar { position: relative; height: 16px; margin: 24px 0 9px; border-radius: 99px; background: #0009; box-shadow: inset 0 0 0 2px #ffb32e80; overflow: hidden; }
+#load .bar i { position: absolute; left: 3px; top: 3px; bottom: 3px; width: calc((100% - 6px) * var(--p, 0)); min-width: 10px; border-radius: 99px; background: linear-gradient(#ffd97a, #d9902f); }
+#load .row { display: flex; justify-content: space-between; gap: 14px; min-height: 40px; font-weight: 800; font-size: 15px; line-height: 1.25; text-shadow: 0 1px 6px #000; }
+#load .row b { font-weight: 1000; color: #ffd97a; font-variant-numeric: tabular-nums; }
+#load .row span { font-style: italic; transition: opacity .3s; }
+#load .again { display: none; margin-top: 8px; padding: 11px 20px; border: 0; border-radius: 12px; background: #e8b04a; color: #33200f; font: 900 16px/1 LoadFont, system-ui, sans-serif; }
+#load.bad .again { display: inline-block; }
+@keyframes load-in { from { opacity: 0 } }
+@keyframes load-drift { to { transform: scale(1.05) translateX(-1%) } }
+/* телефон держат вертикально: игра сама ложится набок, экран загрузки — так же */
+@media (orientation: portrait) and (pointer: coarse) {
+  #load { width: 100vh; width: 100dvh; height: 100vw; transform-origin: 0 0; transform: translateX(100vw) rotate(90deg); }
+  #load h1 { font-size: clamp(34px, 7.2vh, 78px); }
+}
+@media (prefers-reduced-motion: reduce) { #load .art { animation: none; } }
+</style>
+</head>
+<body>
+<div id="load"><div class="art"></div><div class="dim"></div><div class="box"><h1><small>I Am</small>Bigfoot</h1><div class="bar"><i></i></div><div class="row"><span></span><b>0%</b></div><button class="again"></button></div></div>
+<script>
+/* Полоса честная: считает байты, которые уже пришли, против того, сколько пришло в прошлый раз (первый раз — GUESS). */
+(() => {
+  const GUESS = 12e6, KEY = 'bigfoot.load', $ = (s) => document.querySelector('#load ' + s), box = document.getElementById('load'), lang = new URLSearchParams(location.search).get('lang') ?? ((navigator.languages ?? [navigator.language ?? 'en']).map((l) => String(l).slice(0, 2).toLowerCase()).find((l) => l === 'ru' || l === 'en') ?? 'en');
+  const SAY = { en: ['They’re camping in my woods. MY woods.', 'Brushing my good side. Both are good.', 'Practising being blurry.', 'Size 49 wide. Be careful with the tent.', 'I am not a bear. Bears are smaller.', 'Somebody is frying sausages…'],
+    ru: ['Они разбили лагерь в моём лесу. В МОЁМ.', 'Причёсываю лучший бок. Оба лучшие.', 'Тренируюсь быть размытым.', 'Размер восемьдесят. Осторожно с палаткой.', 'Я не медведь. Медведи меньше.', 'Кто-то жарит сосиски…'] }[lang === 'ru' ? 'ru' : 'en'];
+  const BAD = lang === 'ru' ? ['Заблудились в лесу. Ещё раз?', 'Ещё раз'] : ['Got lost in the woods. Try again?', 'Try again'];
+  let total = GUESS, got = 0, p = 0, line = -1, last = performance.now(), done = false, moved = last; const t0 = last;
+  try { const v = +localStorage.getItem(KEY); if (v > 1e6) total = v; } catch {}
+  const F = window.fetch; window.fetch = async (...a) => { const r = await F(...a); if (done || !r.body || !r.ok) return r; const out = new Response(r.body.pipeThrough(new TransformStream({ transform(c, k) { got += c.byteLength; moved = performance.now(); k.enqueue(c); } })), { status: r.status, statusText: r.statusText, headers: r.headers }); Object.defineProperty(out, 'url', { value: r.url }); return out; };
+  const say = () => { const s = $('span'); s.style.opacity = 0; setTimeout(() => { line = (line + 1) % SAY.length; s.textContent = SAY[line]; s.style.opacity = 1; }, line < 0 ? 0 : 300); }; say(); const talk = setInterval(say, 3400);
+  const bad = () => { if (done || box.classList.contains('bad')) return; clearInterval(talk); box.classList.add('bad'); $('span').textContent = BAD[0]; const b = $('.again'); b.textContent = BAD[1]; b.onclick = () => location.reload(); };
+  addEventListener('unhandledrejection', () => setTimeout(() => { if (!window.I_AM_BIGFOOT?.core) bad(); }, 1500)); addEventListener('error', () => setTimeout(() => { if (!window.I_AM_BIGFOOT?.core) bad(); }, 1500));
+  const tick = () => {
+    const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now; const code = Math.min(0.12, (now - t0) / 1000 * 0.03), goal = window.I_AM_BIGFOOT?.ready ? 1 : Math.min(0.97, code + 0.88 * Math.min(1, got / total)); p += (Math.max(goal, p) - p) * (1 - Math.exp(-dt * (goal === 1 ? 14 : 5)));
+    $('.bar i').style.setProperty('--p', p); $('b').textContent = Math.round(p * 100) + '%';
+    if (goal === 1 && p > 0.985) { done = true; window.fetch = F; clearInterval(talk); try { localStorage.setItem(KEY, Math.round(got)); } catch {} box.classList.add('off'); setTimeout(() => box.remove(), 700); return; }
+    if (now - moved > 45000) bad(); requestAnimationFrame(tick);
+  }; requestAnimationFrame(tick);
+})();
+</script>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
