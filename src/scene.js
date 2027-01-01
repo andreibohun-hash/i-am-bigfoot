@@ -6,12 +6,12 @@ import { LOOKS } from './people.js';
 /** Где глава начинается. */
 export const playerOf = (book) => ({ ...CFG.player, at: book.SPOTS[book.start], yaw: book.startYaw ?? -90 });
 /** Имя вещи → имя модели цеха (docs/NEED.md). */
-const LOOK = { melon: 'watermelon', cam: 'trail_cam', marsh: 'marshmallow' };
+const LOOK = { melon: 'watermelon', cam: 'trail_cam', marsh: 'marshmallow', energy: 'energy_can', merch: 'merch_mug', photo: 'evidence/photo2', stream_cam: 'selfie_cam' };
 /** Собрать сцену. book — таблицы главы, build — её вещи, place — место из Blender или null. Возвращает точки, вещи дел, людей. */
 export function buildScene(g, { book, build, place = null, have = () => false, models = () => null } = {}) {
   const { SPOTS, HIDES, PEOPLE } = book, S = { book, spots: {}, people: {}, traps: [], place }, at = (k) => S.spots[k]; for (const k in SPOTS) S.spots[k] = [...((k !== book.start && place?.spots[k]?.at) || SPOTS[k])];      // старт свой: с него первый взмах достаёт до стола
   S.real = (look) => !!models(look);
-  const add = S.add = (o) => { const m = models(o.look ?? LOOK[o.tag] ?? o.tag); return g.props.add({ ...o, ...(m ? { model: m, parts: undefined } : {}) }); };
+  const add = S.add = (o) => { const m = models(LOOK[o.look ?? o.tag] ?? o.look ?? o.tag); return g.props.add({ ...o, ...(m ? { model: m, parts: undefined } : {}) }); };
   /** Мелочь по имени из ITEMS. */
   S.item = (tag, pos, o = {}) => { const d = ITEMS[tag]; return add({ tag, parts: d.parts, mat: d.mat, mass: d.mass, at: pos, breakable: d.brk, damp: 0.25, data: { food: !!d.food }, ...o }); };
   const big = (id, parts, pos, o = {}) => add({ id, tag: id, parts, at: pos, fixed: true, grab: false, mat: 'wood', mass: 24, shape: 'box', data: { own: true }, ...o });

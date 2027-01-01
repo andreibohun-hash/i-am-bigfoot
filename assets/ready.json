@@ -1,3 +1,4 @@
 {
- "camp": {"place": true, "models": ["ball", "big_tent", "big_tent_flat", "camp_chair", "canoe", "cooler", "flamingo", "food_bag", "gnome", "grill", "guitar", "hawaiian_shirt", "lantern", "log", "mug", "outhouse", "outhouse_open", "picnic_table", "plate", "radio", "ricky", "sausage", "sun_hat", "tent", "tent_flat", "trail_cam", "tripod", "watermelon"], "people": ["bigfoot", "gary", "linda", "josh", "lily", "dale", "rita"]}
+ "camp": {"place": true, "models": ["ball", "big_tent", "big_tent_flat", "camp_chair", "canoe", "cooler", "flamingo", "food_bag", "gnome", "grill", "guitar", "hawaiian_shirt", "lantern", "log", "mug", "outhouse", "outhouse_open", "picnic_table", "plate", "radio", "ricky", "sausage", "sun_hat", "tent", "tent_flat", "trail_cam", "tripod", "watermelon"], "people": ["bigfoot", "gary", "linda", "josh", "lily", "dale", "rita"]},
+ "trailer": {"place": true, "models": ["dog_bowl", "drone", "dummy", "energy_can", "evidence", "floodlight", "gaming_chair", "generator", "keyboard", "merch_mug", "selfie_cam", "shower"], "people": ["bigfoot", "chad", "rita"]}
 }

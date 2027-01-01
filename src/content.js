@@ -21,7 +21,7 @@ export const CFG = {
     strikes: 3,        // чётких снимков до Риты
   },
   cam: {
-    person: { beep: 1.7, half: 0.7, light: 0.6 }, growl: { beep: 1.7, half: 0.7, light: 0.45 }, trap: { beep: 1.3, half: 0.9, light: 0.3 }, tripod: { beep: 2.4, half: 0.6, light: 0.55 },      // с: от писка до щелчка; рад: полкадра; свет
+    person: { beep: 1.7, half: 0.7, light: 0.6 }, growl: { beep: 1.7, half: 0.7, light: 0.45 }, trap: { beep: 1.6, half: 0.9, light: 0.3 }, tripod: { beep: 2.4, half: 0.6, light: 0.55 },      // с: от писка до щелчка; рад: полкадра; свет
     dash: 1.7,         // во столько раз быстрее ходит, пока пищит
     need: 0.45,        // с: в уроке щелчок ждёт, пока столько бежишь
     enough: 0.3,       // с: столько пробежал сам — снимок точно смазан

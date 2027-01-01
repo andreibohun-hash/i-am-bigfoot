@@ -20,6 +20,7 @@ export const LOOKS = {
   josh: { skin: '#f0b795', hair: 'spiky', hairColor: '#b5562c', nose: 'long', top: '#7c5cd6', pants: '#28203f', shoes: '#ffc24a', fat: 0.86, wear: { head: ['beanie', '#ff8a3d'] } },
   lily: { skin: '#f6c2a0', hair: 'pony', hairColor: '#d9813f', nose: 'small', top: '#ffd23d', pants: '#ffd23d', shoes: '#e8486f', head: 1.22, fat: 1.12 },
   dale: { skin: '#dfa27c', hair: 'fringe', hairColor: '#9a948c', beard: true, nose: 'wide', top: '#6d7a4a', pants: '#55492f', shoes: '#3a3024', fat: 1.18, wear: { head: ['cap', '#4c5a34'], face: [nvg] } },
+  chad: { skin: '#e9b08c', hair: 'spiky', hairColor: '#e8d27a', nose: 'long', top: '#ff8a2e', pants: '#2f3550', shoes: '#f4f0ea', fat: 0.96, wear: { face: ['shades', '#231d33'] } },
   rita: { skin: '#a8694a', hair: 'bun', hairColor: '#2c1e1a', nose: 'round', top: '#b9a06a', pants: '#4f6b4a', shoes: '#3a2a20', tie: '#4f6b4a', wear: { head: [hatRanger] } },
 };
 for (const l of Object.values(LOOKS)) for (const [k, w] of Object.entries(l.wear ?? {})) if (Array.isArray(w[0])) l.wear[k] = w[0];      // своя таблица деталей
