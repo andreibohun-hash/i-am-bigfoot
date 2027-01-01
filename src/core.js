@@ -1,14 +1,15 @@
 /* src/core.js — правила главы без DOM и three.js: шкала «Legend», карточка дела, снимки и их авторы, счёт разбитого, сохранение.
    Наружу — события: score, card, deed, big.open, smashed, mark, shot, strike, nap, win. Кто ищет и кто снимает — hunt.js. */
-import { CFG, DEEDS, ORDER, FINAL, MARKS } from './content.js';
+import { CFG, MARKS } from './content.js';
 import { createHunt } from './hunt.js';
 
-export function createCore({ emit = () => {}, save = {}, nofail = () => false } = {}) {
-  const K = CFG.score, C = { score: save.score ?? 0, done: new Set(save.done ?? []), card: null, smashed: save.smashed ?? 0, authors: new Set(save.authors ?? []), blurry: save.blurry ?? 0, evaded: save.evaded ?? 0, naps: save.naps ?? 0, wreck: save.wreck ?? 0, strikes: save.strikes ?? 0, won: !!save.won, unlocked: false };
-  C.hunt = createHunt({ emit: (k, d) => { if (k === 'evaded' && C.evaded++ < K.evadeMax) add(K.evade, 'evade'); emit(k, d); } });
+/** book — таблицы главы (deeds1.js, deeds2.js). */
+export function createCore({ book, emit = () => {}, save = {}, nofail = () => false }) {
+  const { ORDER, FINAL } = book, cfg = { ...CFG.hunt, ...book.hunt }, K = { ...CFG.score, ...book.score }, C = { book, cfg, score: save.score ?? 0, done: new Set(save.done ?? []), card: null, smashed: save.smashed ?? 0, authors: new Set(save.authors ?? []), blurry: save.blurry ?? 0, evaded: save.evaded ?? 0, naps: save.naps ?? 0, wreck: save.wreck ?? 0, strikes: save.strikes ?? 0, won: !!save.won, unlocked: false };
+  C.hunt = createHunt({ cfg, emit: (k, d) => { if (k === 'evaded' && C.evaded++ < K.evadeMax) add(K.evade, 'evade'); emit(k, d); } });
   const top = () => (C.won ? 100 : 99);
   function add(d, why) { const was = C.score; C.score = Math.max(0, Math.min(top(), C.score + d)); if (C.score !== was || why === 'nap') emit('score', { value: C.score, d: C.score - was, why }); if (!C.bigOpen && open()) { C.bigOpen = true; emit('big.open', {}); if (!C.won) C.pick(FINAL.id); } }
-  const open = () => C.done.has('sausage') && (C.unlocked || C.score >= K.final || ORDER.every((id) => C.done.has(id)));
+  const open = () => C.done.has(book.need) && (C.unlocked || C.score >= K.final || ORDER.every((id) => C.done.has(id)));
   C.bigOpen = !!save.bigOpen || C.won; C.add = add;
   C.pick = (id, auto = false) => { if (!id || C.card === id || C.done.has(id)) return false; C.card = id; emit('card', { id, auto }); return true; };
   /** Следующее дело: первые три — по порядку, дальше ближнее из трёх. */
@@ -29,4 +30,3 @@ export function createCore({ emit = () => {}, save = {}, nofail = () => false } 
   C.save = () => ({ score: C.score, done: [...C.done], smashed: C.smashed, authors: [...C.authors], blurry: C.blurry, evaded: C.evaded, naps: C.naps, wreck: C.wreck, strikes: C.strikes, won: C.won, bigOpen: C.bigOpen });
   return C;
 }
-export { DEEDS };

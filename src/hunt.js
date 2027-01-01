@@ -16,14 +16,14 @@ export function createHunt({ emit = () => {}, cfg = CFG.hunt, cams = CFG.cam } =
   /** Не спрятался: человек рядом и поднимает телефон. */
   H.spot = (now) => { H.seen = 0; emit('spotted', { who: H.who }); H.beep(now, { who: H.who }); };
   H.cancel = () => { if (H.shot) { H.shot = null; emit('beep.off', {}); } };
-  /** Каждый такт. w: { near — дошёл до разгрома, hidden — сидит в укрытии, run — бежит поперёк кадра } */
+  /** Каждый такт. w: { near — дошёл до разгрома, hidden — сидит в укрытии, dive — нажал HIDE и бежит к укрытию, run — бежит поперёк кадра } */
   H.step = (now, dt, w) => {
     const s = H.shot; if (s) { H.ran = w.run ? H.ran + dt : Math.max(0, H.ran - dt * 2); if (H.ran > cams.enough) s.ok = true; if (s.lesson && !s.ok) { if (H.ran < cams.need && now - s.at < cams.lessonMax) s.clickAt = Math.max(s.clickAt, now + 0.35); } if (now >= s.clickAt) { H.shot = null; emit('click', { who: s.who, cam: s.kind, lesson: s.lesson, ok: !!s.ok }); if (H.on()) { H.seen = 0; go('back', now, { why: 'shot' }); } } return; }
     if (H.phase === 'idle') return; const d = now - H.at;
     if (H.phase === 'wake') { if (d >= cfg.wake) go('coming', now); return; }
     if (H.phase === 'back') { if (d >= cfg.post) { H.calmAt = now + cfg.rest; go('idle', now); H.who = null; } return; }
-    // одно правило: успел спрятаться до конца отсчёта — не найдут никогда; не успел — найдут всегда
-    if (H.phase === 'coming') { if (now >= H.until) { if (w.hidden) go('react', now); else H.spot(now); } else if (w.hidden && w.near) go('react', now); return; }
+    // одно правило: нажал HIDE до конца отсчёта (и бежит к укрытию) — не найдут никогда; не успел — найдут всегда
+    if (H.phase === 'coming') { if (now >= H.until) { if (w.hidden) go('react', now); else if (!w.dive) H.spot(now); } else if (w.hidden && w.near) go('react', now); return; }
     H.seen = w.hidden ? 0 : H.seen + dt; if (H.seen > cfg.see) { H.spot(now); return; }      // вылез, пока ищут, — сам решил
     if (H.phase === 'react') { if (d >= cfg.react) go('scan', now); return; }
     if (H.phase === 'scan' && d >= cfg.scan) { emit('evaded', { who: H.who, hidden: w.hidden }); go('back', now, { why: 'lost' }); }

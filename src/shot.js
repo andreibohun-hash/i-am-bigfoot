@@ -34,6 +34,7 @@ export function createShots(g, { model = null } = {}) {
   }
   /** e — событие photo ядра. Возвращает готовую картинку-canvas. size — сторона в пикселях. */
   function take(q, { size = 640, film = true } = {}) {
+    if (q.of) { const n = W.npc(q.of), d = hypot(n.pos[0] - q.from[0], n.pos[2] - q.from[2]), raw = view.shoot(W.lens({ from: q.from, at: [n.pos[0], n.height * 0.68, n.pos[2]], fov: clamp(2 * atan2(0.95, d) * 180 / PI, 16, 74), aspect: 1 }), { size: [size, size], frames: 1 }); return film ? develop(raw, { verdict: 'sharp', camKind: 'trap', cam: String(q.who), owner: q.who, id: ++count }, FILM.trap, size) : raw; }      // в кадре не бигфут
     const e = { verdict: q.r.verdict, why: q.r.why, pos: q.pos, from: q.from, move: q.vel.map((v) => v * 0.16), owner: q.who, camKind: q.cam === 'growl' ? 'person' : q.cam, cam: String(q.who), id: ++count, yaw: Math.atan2(q.pos[0] - q.from[0], q.pos[2] - q.from[2]), roared: q.cam === 'growl' && q.r.verdict === 'sharp' };
     if (q.gap && e.verdict === 'blurry') { const [u, v] = q.gap, m = [(u[0] + v[0]) / 2, (u[2] + v[2]) / 2], l = hypot(m[0] - e.from[0], m[1] - e.from[2]) || 1; e.pos = [m[0] + (m[0] - e.from[0]) / l * 1.1, 0, m[1] + (m[1] - e.from[2]) / l * 1.1]; }      // на семейном снимке бигфут — в просвете между Линдой и Джошем, а не за спиной
     // между камерой и бигфутом куст или гриль — шаг ближе: на снимке должен быть он, а не куст
